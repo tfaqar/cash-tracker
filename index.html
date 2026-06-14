@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Tracker</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --primary-color: #002f6c;
+            --border-color: #e9ecef;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            font-weight: 500;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #6c757d;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: #fafafa;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 500;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        button:active {
+            opacity: 0.85;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Log Cash Expense</h2>
+    <form id="expenseForm">
+        <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" inputmode="decimal" required placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" id="description" required placeholder="What did you buy?">
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" required>
+                <option value="" disabled selected>Select a category</option>
+                <option value="Food & Beverage">Food & Beverage</option>
+                <option value="Transport">Transport</option>
+                <option value="Work">Work</option>
+                <option value="Inventory">Inventory</option>
+                <option value="Miscellaneous">Miscellaneous</option>
+            </select>
+        </div>
+        
+        <button type="submit" id="submitBtn">Submit Entry</button>
+    </form>
+    <div id="statusMessage"></div>
+</div>
+
+<script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzXZbmQzMopkw3tJUr5uGy6j1R6F5TUKveVbrTrHSHQF1pqFKZBX55GWywfZUyzLJqs/exec";
+
+    document.getElementById('expenseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMessage');
+        
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Saving...";
+        statusMsg.innerText = "";
+
+        const payload = {
+            amount: document.getElementById('amount').value,
+            description: document.getElementById('description').value,
+            category: document.getElementById('category').value
+        };
+
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8', 
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                statusMsg.style.color = "#2b8a3e";
+                statusMsg.innerText = "✅ Entry saved successfully!";
+                document.getElementById('expenseForm').reset();
+            } else {
+                statusMsg.style.color = "#c92a2a";
+                statusMsg.innerText = "❌ Error: " + data.message;
+            }
+        })
+        .catch(error => {
+            statusMsg.style.color = "#c92a2a";
+            statusMsg.innerText = "❌ Connection error.";
+            console.error(error);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Submit Entry";
+        });
+    });
+</script>
+
+</body>
+</html>
