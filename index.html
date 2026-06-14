@@ -142,15 +142,15 @@
         <form id="expenseForm">
             <div class="form-group">
                 <label for="amount">القيمة (المبلغ)</label>
-                <input type="number" id="amount" inputmode="decimal" step="any" required placeholder="0">
+                <input type="text" id="amount" inputmode="numeric" required placeholder="0">
             </div>
             
             <div class="form-group">
                 <label for="category">الصنف (نوع العملية)</label>
                 <select id="category" required>
                     <option value="" disabled selected>اختر الصنف...</option>
-                    <option value="قبض">قبض (إيداع / واصل)</option>
-                    <option value="دفع">دفع (مصروف / خارج)</option>
+                    <option value="مشتريات">مشتريات</option>
+                    <option value="صرفيات">صرفيات</option>
                 </select>
             </div>
 
@@ -166,12 +166,24 @@
 </div>
 
 <script>
-    // ⚠️ تأكد من وضع رابط الـ Web App الخاص بك هنا بدلاً من العبارة أدناه
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzih2t4bFhACppKrtXtHWou1RIdy6GeV-HuPYDeE5GOD2llAwWg42hzuFqq3eEGYRO_/exec";
+    // ⚠️ ضع الرابط الجديد للويب آب هنا
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_B42bElNzcE_unjk-wmQAv3X2Npnf_TVdX9TdUxflKamfrxnWdLs0ZTe0TzExYrPM/exec";
 
     function formatMoney(value) {
         return Number(value).toLocaleString('en-US');
     }
+
+    // إضافة الفواصل الآلية أثناء الكتابة في حقل المبلغ
+    const amountInput = document.getElementById('amount');
+    amountInput.addEventListener('input', function(e) {
+        // إزالة أي فواصل أو نصوص غير رقمية
+        let value = this.value.replace(/,/g, '').replace(/[^0-9.]/g, '');
+        if (value) {
+            let parts = value.split('.');
+            parts[0] = Number(parts[0]).toLocaleString('en-US');
+            this.value = parts.join('.');
+        }
+    });
 
     function fetchCurrentBalance() {
         fetch(WEB_APP_URL)
@@ -199,8 +211,11 @@
         submitBtn.innerText = "جاري الحفظ...";
         statusMsg.innerText = "";
 
+        // إزالة الفواصل قبل إرسال الرقم للخادم لكي تتم العملية الحسابية بنجاح
+        const rawAmount = document.getElementById('amount').value.replace(/,/g, '');
+
         const payload = {
-            amount: document.getElementById('amount').value,
+            amount: rawAmount,
             category: document.getElementById('category').value,
             description: document.getElementById('description').value
         };
