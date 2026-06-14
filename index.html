@@ -1,138 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cash Tracker</title>
+    <title>مراقب الحساب النقدي</title>
     <style>
         :root {
-            --bg-color: #f8f9fa;
+            --bg-color: #f4f6f9;
             --card-bg: #ffffff;
-            --text-color: #212529;
-            --primary-color: #002f6c;
-            --border-color: #e9ecef;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary: #002f6c;
+            --primary-light: #e6effa;
+            --border: #e2e8f0;
+            --success: #38a169;
+            --error: #e53e3e;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg-color);
-            color: var(--text-color);
+            color: var(--text-main);
             margin: 0;
-            padding: 20px;
+            padding: 15px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
         }
 
-        .container {
+        .app-container {
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
+            margin-top: 10px;
+        }
+
+        /* بطاقة عرض الرصيد المتوفر */
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), #00408f);
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 47, 108, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* نافذة إدخال البيانات */
+        .form-card {
             background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            box-sizing: border-box;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
         }
 
         h2 {
-            font-weight: 500;
-            font-size: 1.4rem;
-            margin-bottom: 25px;
-            color: var(--primary-color);
-            text-align: center;
-            letter-spacing: -0.5px;
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         label {
             display: block;
             font-size: 0.85rem;
-            font-weight: 500;
+            font-weight: 600;
             margin-bottom: 6px;
-            color: #6c757d;
+            color: var(--text-muted);
         }
 
         input, select {
             width: 100%;
-            padding: 12px;
+            padding: 12px 14px;
             font-size: 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background-color: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #f8fafc;
             box-sizing: border-box;
-            transition: border-color 0.2s;
+            transition: all 0.2s ease;
         }
 
         input:focus, select:focus {
             outline: none;
-            border-color: var(--primary-color);
+            border-color: var(--primary);
             background-color: #fff;
+            box-shadow: 0 0 0 3px var(--primary-light);
         }
 
         button {
             width: 100%;
             padding: 14px;
             font-size: 1rem;
-            font-weight: 500;
-            background-color: var(--primary-color);
+            font-weight: 600;
+            background-color: var(--primary);
             color: #fff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             margin-top: 10px;
-            transition: opacity 0.2s;
+            transition: background-color 0.2s;
         }
 
-        button:active {
-            opacity: 0.85;
+        button:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
         }
 
         #statusMessage {
             margin-top: 15px;
             text-align: center;
             font-size: 0.9rem;
-            font-weight: 500;
+            font-weight: 600;
+            min-height: 20px;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Log Cash Expense</h2>
-    <form id="expenseForm">
-        <div class="form-group">
-            <label for="amount">Amount</label>
-            <input type="number" id="amount" inputmode="decimal" required placeholder="0.00">
-        </div>
-        
-        <div class="form-group">
-            <label for="description">Description</label>
-            <input type="text" id="description" required placeholder="What did you buy?">
-        </div>
-        
-        <div class="form-group">
-            <label for="category">Category</label>
-            <select id="category" required>
-                <option value="" disabled selected>Select a category</option>
-                <option value="Food & Beverage">Food & Beverage</option>
-                <option value="Transport">Transport</option>
-                <option value="Work">Work</option>
-                <option value="Inventory">Inventory</option>
-                <option value="Miscellaneous">Miscellaneous</option>
-            </select>
-        </div>
-        
-        <button type="submit" id="submitBtn">Submit Entry</button>
-    </form>
-    <div id="statusMessage"></div>
+<div class="app-container">
+    <div class="balance-card">
+        <div class="balance-label">المبلغ المتوفر الحالي</div>
+        <div class="balance-amount" id="liveBalance">جاري التحميل...</div>
+    </div>
+
+    <div class="form-card">
+        <h2>تسجيل حركة نقدية</h2>
+        <form id="expenseForm">
+            <div class="form-group">
+                <label for="amount">القيمة (المبلغ المعامل)</label>
+                <input type="number" id="amount" inputmode="decimal" step="any" required placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">وصف العملية</label>
+                <input type="text" id="description" required placeholder="مثال: شراء قرطاسية أو غداء">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">الصنف</label>
+                <select id="category" required>
+                    <option value="" disabled selected>اختر الصنف...</option>
+                    <option value="طعام وشراب">طعام وشراب</option>
+                    <option value="مواصلات">مواصلات</option>
+                    <option value="مصاريف عمل">مصاريف عمل</option>
+                    <option value="مشتريات وبضائع">مشتريات وبضائع</option>
+                    <option value="أخرى">أخرى</option>
+                </select>
+            </div>
+            
+            <button type="submit" id="submitBtn">تسجيل العملية</button>
+        </form>
+        <div id="statusMessage"></div>
+    </div>
 </div>
 
 <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzXZbmQzMopkw3tJUr5uGy6j1R6F5TUKveVbrTrHSHQF1pqFKZBX55GWywfZUyzLJqs/exec";
+    // ضع رابط الويب آب (Google Apps Script URL) الخاص بك هنا
+    const WEB_APP_URL = "YOUR_SCRIPT_WEB_APP_URL_HERE";
 
+    // جلب الرصيد الحالي عند تحميل الصفحة
+    function fetchCurrentBalance() {
+        fetch(WEB_APP_URL)
+        .then(response => response.json())
+        .then(data => {
+            if(data.balance !== undefined) {
+                // تنسيق الرقم ليظهر بشكل مالي منظم
+                document.getElementById('liveBalance').innerText = Number(data.balance).toLocaleString() + " د.ع";
+            }
+        })
+        .catch(error => {
+            document.getElementById('liveBalance').innerText = "خطأ في الاتصال";
+            console.error("Error fetching balance:", error);
+        });
+    }
+
+    // تشغيل جلب الرصيد فوراً عند فتح الموقع
+    window.addEventListener('DOMContentLoaded', fetchCurrentBalance);
+
+    // إرسال البيانات وحفظها
     document.getElementById('expenseForm').addEventListener('submit', function(e) {
         e.preventDefault();
         
@@ -140,7 +204,7 @@
         const statusMsg = document.getElementById('statusMessage');
         
         submitBtn.disabled = true;
-        submitBtn.innerText = "Saving...";
+        submitBtn.innerText = "جاري الحفظ...";
         statusMsg.innerText = "";
 
         const payload = {
@@ -160,22 +224,25 @@
         .then(response => response.json())
         .then(data => {
             if(data.status === 'success') {
-                statusMsg.style.color = "#2b8a3e";
-                statusMsg.innerText = "✅ Entry saved successfully!";
+                statusMsg.style.color = "var(--success)";
+                statusMsg.innerText = "✅ تم حفظ العملية وتحديث الرصيد!";
+                
+                // تحديث الرصيد المعروض مباشرة في البطاقة العليا
+                document.getElementById('liveBalance').innerText = Number(data.newBalance).toLocaleString() + " د.ع";
                 document.getElementById('expenseForm').reset();
             } else {
-                statusMsg.style.color = "#c92a2a";
-                statusMsg.innerText = "❌ Error: " + data.message;
+                statusMsg.style.color = "var(--error)";
+                statusMsg.innerText = "❌ حدث خطأ: " + data.message;
             }
         })
         .catch(error => {
-            statusMsg.style.color = "#c92a2a";
-            statusMsg.innerText = "❌ Connection error.";
+            statusMsg.style.color = "var(--error)";
+            statusMsg.innerText = "❌ فشل الاتصال بالخادم.";
             console.error(error);
         })
         .finally(() => {
             submitBtn.disabled = false;
-            submitBtn.innerText = "Submit Entry";
+            submitBtn.innerText = "تسجيل العملية";
         });
     });
 </script>
